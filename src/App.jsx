@@ -41,6 +41,7 @@ import {
     X,
     Ellipsis,
     Settings,
+    Lightbulb,
 } from "lucide-react";
 import * as SunCalc from "suncalc";
 import {
@@ -384,18 +385,32 @@ function SunCard({ data }) {
             contentClass="flex space-evenly w-full"
             allowExpand={true}
             expandedContent={
-                <DetailRow>
-                    <Detail
-                        title="Morning Golden Hour"
-                        titleIcon={<Sparkles />}
-                        text={astro?.sun?.morningGoldenHour}
-                    />
-                    <Detail
-                        title="Altitude"
-                        titleIcon={<SeparatorHorizontal />}
-                        text={astro?.sun?.altitude + "°"}
-                    />
-                </DetailRow>
+                <DetailColumn>
+                    <DetailRow>
+                        <Detail
+                            title="Morning Golden Hour"
+                            titleIcon={<Sparkles />}
+                            text={astro?.sun?.morningGoldenHour}
+                        />
+                        <Detail
+                            title="Altitude"
+                            titleIcon={<SeparatorHorizontal />}
+                            text={astro?.sun?.altitude + "°"}
+                        />
+                    </DetailRow>
+                    <DetailRow>
+                        <Detail
+                            title="Dawn"
+                            titleIcon={<SunMoon />}
+                            text={astro?.sun?.dawn}
+                        />
+                        <Detail
+                            title="Dusk"
+                            titleIcon={<SunMoon />}
+                            text={astro?.sun?.dusk}
+                        />
+                    </DetailRow>
+                </DetailColumn>
             }
             titleAction={
                 <div>
@@ -513,7 +528,7 @@ function MoonCard({ data }) {
                     />{" "}
                     <Detail
                         title="Illumination"
-                        titleIcon={<SunMoon />}
+                        titleIcon={<Lightbulb />}
                         text={astro?.moon?.illumination}
                     />
                 </DetailRow>

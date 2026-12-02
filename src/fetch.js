@@ -250,6 +250,8 @@ export async function calcAstro(lat, long, time = new Date()) {
             goldenHour: formatSuncalc(times.goldenHour),
             morningGoldenHour: formatSuncalc(times.goldenHourEnd),
             altitude: Math.round(position.altitude),
+            dawn: formatSuncalc(times.dawn),
+            dusk: formatSuncalc(times.dusk),
         },
         moon: {
             moonrise: formatSuncalc(moonTimes.rise),
