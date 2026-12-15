@@ -345,7 +345,9 @@ export async function fetchWeather(coordinates) {
         console.log("NWS not available. Using open-meteo instead");
 
         // create the url
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m&forecast_days=14`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m,weather_code&forecast_days=14&daily=temperature_2m_max,temperature_2m_min,weather_code`;
+        
+        const response
     }
 }
 
