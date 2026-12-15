@@ -270,6 +270,7 @@ export async function calcAstro(lat, long, time = new Date()) {
 }
 
 export async function fetchWeather(coordinates) {
+    // This will take coordinates and fetch the weather from the correct source.
     // Coordinates: [lat, long]
     try {
         // Format the coordinates correctly. Api only supports up to 4 decimal points
@@ -278,59 +279,73 @@ export async function fetchWeather(coordinates) {
             Number(coordinates[1]).toFixed(4),
         ];
 
-        // create url to get the location info
-        const infoUrl =
-            "https://api.weather.gov/points/" +
-            formattedCoordinates[0] +
-            "," +
-            formattedCoordinates[1];
+        // Try NWS first.
+        try {
+            // create url to get the location info
+            const infoUrl =
+                "https://api.weather.gov/points/" +
+                formattedCoordinates[0] +
+                "," +
+                formattedCoordinates[1];
 
-        const infoResponse = await fetch(infoUrl);
-        if (infoResponse.ok) {
-            console.log("Info: OK");
-            const infoData = await infoResponse.json();
-            console.log("Info data:", infoData);
+            const infoResponse = await fetch(infoUrl);
+            if (infoResponse.ok) {
+                console.log("Info: OK");
+                const infoData = await infoResponse.json();
+                console.log("Info data:", infoData);
 
-            // Get the actual data
-            try {
-                const mainResponse = await fetch(infoData.properties.forecast);
-                if (mainResponse.ok) {
-                    console.log("Main: OK");
-                    const mainData = await mainResponse.json();
-                    console.log("Main data:", mainData);
+                // Get the actual data
+                try {
+                    const mainResponse = await fetch(
+                        infoData.properties.forecast,
+                    );
+                    if (mainResponse.ok) {
+                        console.log("Main: OK");
+                        const mainData = await mainResponse.json();
+                        console.log("Main data:", mainData);
 
-                    // Get the hourly data
-                    try {
-                        const hourlyResponse = await fetch(
-                            infoData.properties.forecastHourly,
-                        );
-                        if (hourlyResponse.ok) {
-                            console.log("Hourly: OK");
-                            const hourlyData = await hourlyResponse.json();
-                            console.log("Hourly data:", hourlyData);
+                        // Get the hourly data
+                        try {
+                            const hourlyResponse = await fetch(
+                                infoData.properties.forecastHourly,
+                            );
+                            if (hourlyResponse.ok) {
+                                console.log("Hourly: OK");
+                                const hourlyData = await hourlyResponse.json();
+                                console.log("Hourly data:", hourlyData);
 
-                            // Return all the data
-                            return formatData(infoData, mainData, hourlyData);
+                                // Return all the data
+                                return formatData(
+                                    infoData,
+                                    mainData,
+                                    hourlyData,
+                                );
+                            }
+                        } catch (error) {
+                            console.error(
+                                "Error gettting hourly weather data",
+                                error,
+                            );
+                            return error;
                         }
-                    } catch (error) {
-                        console.error(
-                            "Error gettting hourly weather data",
-                            error,
-                        );
-                        return error;
                     }
+                } catch (error) {
+                    console.error("Error gettting main weather data", error);
+                    return error;
                 }
-            } catch (error) {
-                console.error("Error gettting main weather data", error);
-                return error;
+            } else {
+                console.error("LOCATION NOT FOUND");
+                return "LOCATION NOT FOUND";
             }
-        } else {
-            console.error("LOCATION NOT FOUND");
-            return "LOCATION NOT FOUND";
+        } catch (error) {
+            console.error("Error getting weather data", error);
+            return error;
         }
     } catch (error) {
-        console.error("Error getting weather data", error);
-        return error;
+        console.log("NWS not available. Using open-meteo instead");
+
+        // create the url
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m&forecast_days=14`;
     }
 }
 
