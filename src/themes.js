@@ -1,30 +1,30 @@
-import partcloudIcon from "./icons/partcloud.svg";
 import {
     Cloud,
-    CloudRain,
-    CloudLightning,
-    CloudSun,
     CloudFog,
-    Snowflake,
-    Sun,
+    CloudLightning,
     CloudMoon,
     CloudMoonRain,
+    CloudRain,
+    CloudSun,
     CloudSunRain,
     Moon,
+    Snowflake,
+    Sun,
 } from "lucide-react";
 
-export function getIcon(description, isDaytime) {
+export function getIcon(shortForecast, isDaytime) {
     // Gets the icon for the current weather conditions
     // description: the shortForecast for the hour you would like to use
     // isDaytime: true or false, whether its daytime
     let icon;
+    const description = shortForecast.toLowerCase();
 
     if (
-        description.includes("Mostly Sunny") ||
-        description.includes("Partly Cloudy") ||
-        description.includes("Mostly Clear") ||
-        description.includes("Mostly Cloudy") ||
-        description.includes("Partly Sunny")
+        description.includes("mostly sunny") ||
+        description.includes("partly cloudy") ||
+        description.includes("mostly clear") ||
+        description.includes("mostly cloudy") ||
+        description.includes("partly sunny")
     ) {
         if (isDaytime) {
             icon = CloudSun;
@@ -32,27 +32,27 @@ export function getIcon(description, isDaytime) {
             icon = CloudMoon;
         }
     } else if (
-        description.includes("Snow") ||
-        description.includes("Blizzard") ||
-        description.includes("Flurries") ||
-        description.includes("Hail") ||
-        description.includes("Sleet")
+        description.includes("snow") ||
+        description.includes("blizzard") ||
+        description.includes("flurries") ||
+        description.includes("hail") ||
+        description.includes("sleet")
     ) {
         icon = Snowflake;
     } else if (
-        description.includes("Thunder") ||
-        description.includes("T-storm")
+        description.includes("thunder") ||
+        description.includes("t-storm")
     ) {
         icon = CloudLightning;
     } else if (
-        description.includes("Showers") ||
-        description.includes("Rain") ||
-        description.includes("Drizzle")
+        description.includes("showers") ||
+        description.includes("rain") ||
+        description.includes("drizzle")
     ) {
         if (
-            description.includes("Sun") ||
-            description.includes("Partly Cloudy") ||
-            description.includes("Mostly Sunny")
+            description.includes("sun") ||
+            description.includes("partly cloudy") ||
+            description.includes("mostly sunny")
         ) {
             if (isDaytime) {
                 icon = CloudSunRain;
@@ -62,13 +62,17 @@ export function getIcon(description, isDaytime) {
         } else {
             icon = CloudRain;
         }
-    } else if (description.includes("Cloud") || description.includes("Frost")) {
+    } else if (
+        description.includes("cloud") ||
+        description.includes("frost") ||
+        description.includes("overcast")
+    ) {
         icon = Cloud;
     } else if (
-        description.includes("Sunny") ||
-        description === "Sunny" ||
-        description.includes("Sun") ||
-        description.includes("Clear")
+        description.includes("sunny") ||
+        description === "sunny" ||
+        description.includes("sun") ||
+        description.includes("clear")
     ) {
         if (isDaytime) {
             icon = Sun;
@@ -76,10 +80,10 @@ export function getIcon(description, isDaytime) {
             icon = Moon;
         }
     } else if (
-        description.includes("Mist") ||
-        description.includes("Fog") ||
-        description.includes("Haze") ||
-        description.includes("Smoke")
+        description.includes("mist") ||
+        description.includes("fog") ||
+        description.includes("haze") ||
+        description.includes("smoke")
     ) {
         icon = CloudFog;
     } else {
