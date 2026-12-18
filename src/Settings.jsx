@@ -1,7 +1,6 @@
-import { motion } from "motion/react";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import Card from "./Ui.jsx";
-import { User, X, Sparkles } from "lucide-react";
+import { Info, Sparkles, User, X } from "lucide-react";
 
 function PersonalityCard() {
     // Get initial value from localstorage
@@ -28,6 +27,39 @@ function PersonalityCard() {
                 <option>Default</option>
                 <option>Concise</option>
             </select>
+        </Card>
+    );
+}
+
+function AboutCard() {
+    return (
+        <Card
+            title="About"
+            titleIcon={<Info />}
+            cardClass="backdrop-blur-3xl!"
+            allowExpand={true}
+            expandedContent={
+                <div>
+                    <br />
+                    <p>What's new in v8.0:</p>
+                    <br />
+                    <p>
+                        SamWeather version 8 is probably the biggest update yet!
+                        The entire website has been rebuilt from scratch. In
+                        addition to looking better, it also has MUCH faster
+                        loading times. SamWeather also now supports locations
+                        outside of the United States! Feels like temperatures
+                        are more accurate, and things like sunrise, sunset, and
+                        moon phases have all been added.
+                    </p>
+                    <br />
+                    <p>Thank you for using SamWeather!</p>
+                </div>
+            }
+        >
+            <h1 className="text-xl">SamWeather</h1>
+            <br />
+            <p>Version 8.0</p>
         </Card>
     );
 }
@@ -79,8 +111,9 @@ export default function SettingsPage({ setSettingsOpen }) {
                 <h1 className="p-5">Settings</h1>
                 <X onClick={() => setSettingsOpen(false)} className="m-3" />
             </div>
-            <PersonalityCard />
             <ProCard />
+            <PersonalityCard />
+            <AboutCard />
         </div>
     );
 }
