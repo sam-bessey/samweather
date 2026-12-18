@@ -28,7 +28,7 @@ export function getFeelsLike(
     temperature,
     humidity,
     windSpeed,
-    dontPrintInfo = false,
+    dontPrintInfo = true,
 ) {
     /*Get the feels like temperature
       If actual temperature is >=80, use the heat index
@@ -140,8 +140,7 @@ export function formatSuncalc(timestring) {
     // Formats from a suncalc string to a time that looks better
     if (!timestring) return "--";
     const time = timestring.toLocaleString().split(" ")[1];
-    const ampm = timestring.toLocaleString().split(" ")[2];
-    return time.split(":")[0] + ":" + time.split(":")[1] + " " + ampm;
+    return time.split(":")[0] + ":" + time.split(":")[1];
 }
 
 export function getWeatherCode(code) {

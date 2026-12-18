@@ -1,6 +1,11 @@
 import * as SunCalc from "suncalc";
 import { getIcon } from "./themes";
-import { formatDate, formatSuncalc, getFeelsLike, getWeatherCode } from "./formatting";
+import {
+    formatDate,
+    formatSuncalc,
+    getFeelsLike,
+    getWeatherCode,
+} from "./formatting";
 
 // Fetch weather data and return it (And some other stuff)
 
@@ -165,26 +170,105 @@ async function formatData(source, data) {
     } else if (source === "Open-Meteo") {
         // get all the days
         const days = data.daily.time;
-        
+
         // Get daily forecast
-        const formattedDays = days.map((day, index)=>{
+        const formattedDays = days.map((day, index) => {
             return {
-                date: day.time,
+                date: data.daily.time[index],
                 highTemp: data.daily.temperature_2m_max[index],
                 lowTemp: data.daily.temperature_2m_min[index],
                 icon: getIcon(getWeatherCode(data.daily.weather_code[index])),
                 shortForecast: getWeatherCode(data.daily.weather_code[index]),
+                detailedForecast: getWeatherCode(
+                    data.daily.weather_code[index],
+                ),
                 precipitation: data.daily.precipitation_sum[index],
                 wind: {
                     speed: data.daily.wind_speed_10m_max[index],
                     direction: data.daily.wind_direction_10m_dominant[index],
                 },
-                name: day.time, //TODO: Get good name
+                name: data.daily.time[index], //TODO: Get good name
+            };
+        });
+
+        // Format hourly forecast
+        let formattedHourly = [];
+
+        // Find the time to start on instead of showing past hours
+        const startingHourIndex = Number(
+            data.current.time.split("T")[1].split(":")[0],
+        );
+
+        // loop through each hour
+        for (let i = startingHourIndex; i < data.hourly.time.length; i++) {
+            // Check if this day has not been added yet
+            if (
+                !formattedHourly?.at(-1) ||
+                formattedHourly?.at(-1).date !==
+                    data.hourly.time[i].split("T")[0]
+            ) {
+                // This will run if it is the first hour of a day
+
+                formattedHourly.push({
+                    date: data.hourly.time[i].split("T")[0],
+                    hours: [],
+                });
             }
-        })
-        
+
+            // Find out if it is daytime
+            const { isDaytime } = await calcAstro(
+                data.latitude,
+                data.longitude,
+                new Date(data.hourly.time[i]),
+            );
+
+            // Add this hour to the day
+            formattedHourly?.at(-1).hours.push({
+                time: data.hourly.time[i].split("T")[1],
+                isDaytime: isDaytime,
+                temperature: data.hourly.temperature_2m[i],
+                humidity: data.hourly.relative_humidity_2m[i],
+                feelsLike: getFeelsLike(
+                    data.hourly.temperature_2m[i],
+                    data.hourly.relative_humidity_2m[i],
+                    data.hourly.wind_speed_10m[i],
+                ),
+                wind: {
+                    speed: data.hourly.wind_speed_10m[i],
+                    direction: data.hourly.wind_direction_10m[i],
+                    gusts: data.hourly.wind_gusts_10m[i],
+                },
+                precipitation: data.hourly.precipitation_probability[i],
+                icon: getIcon(getWeatherCode(data.hourly.weather_code[i])),
+                shortForecast: getWeatherCode(data.hourly.weather_code[i]),
+            });
+        }
+
+        // Astronomical data
+        const astroData = await calcAstro(
+            data.latitude,
+            data.longitude,
+            new Date(),
+        );
+
+        // Put it all together
+        const formattedData = {
+            days: formattedDays,
+            hours: formattedHourly,
+            astronomical: astroData,
+            info: {
+                location: {
+                    lat: data.latitude,
+                    long: data.longitude,
+                }
+            }
+        };
+
+        console.log("Formatted data", formattedData);
+
+        return formattedData;
     } else {
-        console.log("UNKNOWN WEATHER SOURCE ", source)
+        console.log("UNKNOWN WEATHER SOURCE ", source);
     }
 }
 
@@ -192,35 +276,42 @@ export async function fetchAlerts(coordinates) {
     // Coordinates: [lat, long]
     try {
         // Fetch the data
-        return fetch(
+        const alerts = await fetch(
             "https://api.weather.gov/alerts/active?point=" +
                 Number(coordinates[0]).toFixed(4) +
                 "," +
                 Number(coordinates[1]).toFixed(4),
-        ).then(async (response) => {
-            const data = await response.json();
+        );
 
-            console.log(data);
-            // Format the data
-            let formattedAlerts = [];
-            for (let i = 0; i < data.features.length; i++) {
-                const thisAlert = data.features[i].properties;
-                formattedAlerts.push({
-                    title: thisAlert.event,
-                    description: thisAlert.description.replaceAll("* ", ""),
-                    instructions: thisAlert.instruction,
-                    severity: thisAlert.severity,
-                    urgency: thisAlert.urgency,
-                    headline: thisAlert.headline,
-                });
-            }
+        if (!alerts.ok) {
+            console.log(
+                "Something went wrong gettng alerts. This may be because open-meteo API was used.",
+            );
+            return;
+        }
 
-            // Return the data
-            console.log("FORMATTED ALERTS", formattedAlerts);
-            return formattedAlerts;
-        });
+        const data = await alerts.json();
+
+        console.log(data);
+        // Format the data
+        let formattedAlerts = [];
+        for (let i = 0; i < data.features.length; i++) {
+            const thisAlert = data.features[i].properties;
+            formattedAlerts.push({
+                title: thisAlert.event,
+                description: thisAlert.description.replaceAll("* ", ""),
+                instructions: thisAlert.instruction,
+                severity: thisAlert.severity,
+                urgency: thisAlert.urgency,
+                headline: thisAlert.headline,
+            });
+        }
+
+        // Return the data
+        console.log("FORMATTED ALERTS", formattedAlerts);
+        return formattedAlerts;
     } catch (error) {
-        console.error("Error getting alerts", error);
+        console.log("Error getting alerts", error);
     }
 }
 
@@ -236,11 +327,8 @@ export async function calcAstro(lat, long, time = new Date()) {
     const times = SunCalc.getTimes(time, lat, long);
     const position = SunCalc.getPosition(time, lat, long);
 
-    console.log(`Sunrise time: ${times.sunrise.toLocaleString()}`);
-
     //Moon
     const moonTimes = SunCalc.getMoonTimes(time, lat, long);
-    console.log("MOONRISE", moonTimes);
     const moonIllumination = SunCalc.getMoonIllumination(time);
     const phaseNames = [
         "New Moon",
@@ -279,8 +367,6 @@ export async function calcAstro(lat, long, time = new Date()) {
         },
         isDaytime: time < times.sunset && time > times.sunrise,
     };
-    console.log("Is it daytime ", time < times.sunset && time > times.sunrise);
-    console.log("sunset ", times.sunset, "sunrise", times.sunrise);
 
     return formattedAstronomical;
 }
@@ -340,11 +426,11 @@ export async function fetchWeather(coordinates) {
         console.log("NWS not available. Using open-meteo instead");
 
         // create the url
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m,weather_code&forecast_days=14&daily=wind_speed_10m_max,wind_direction_10m_dominant,precipitation_sum,temperature_2m_max,temperature_2m_min,weather_code`;
-console.log("url", url)
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m,weather_code&forecast_days=14&daily=wind_speed_10m_max,wind_direction_10m_dominant,precipitation_sum,temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`;
+        console.log("url", url);
         const response = await fetch(url);
         const data = await response.json();
-        console.log("Open-Meteo data:", data)
+        console.log("Open-Meteo data:", data);
 
         return formatData("Open-Meteo", data);
     }

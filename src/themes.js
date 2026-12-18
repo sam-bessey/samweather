@@ -92,7 +92,7 @@ export function getIcon(shortForecast, isDaytime) {
     return icon;
 }
 
-export function getBg(description, isDaytime, astronomical) {
+export function getBg(shortForecast, isDaytime, astronomical) {
     // Gets the background for the current weather conditions
     // description: the shortForecast for the hour you would like to use
     // isDaytime: true or false, whether its daytime
@@ -101,6 +101,9 @@ export function getBg(description, isDaytime, astronomical) {
 
     // Check if data is loaded
     if (!astronomical?.sun?.sunset) return "";
+    
+    // lowercase it
+    const description = shortForecast.toLowerCase();
 
     // Format dates and calculate sunset/sunrise
     const now = new Date();
@@ -117,19 +120,19 @@ export function getBg(description, isDaytime, astronomical) {
     // For some things, time of day doesn't matter.
     // like snow
     if (
-        description.includes("Snow") ||
-        description.includes("Blizzard") ||
-        description.includes("Flurries") ||
-        description.includes("Hail") ||
-        description.includes("Sleet")
+        description.includes("snow") ||
+        description.includes("blizzard") ||
+        description.includes("flurries") ||
+        description.includes("hail") ||
+        description.includes("sleet")
     ) {
         setDarkMode(false); // snow is light
         return "/samweather/images/snow.JPEG";
     }
     // and thunder
     else if (
-        description.includes("Thunder") ||
-        description.includes("T-storm")
+        description.includes("thunder") ||
+        description.includes("t-storm")
     ) {
         setDarkMode(true); // thunder is dark
         return "/samweather/images/cloudyNightT.JPEG";
@@ -143,22 +146,22 @@ export function getBg(description, isDaytime, astronomical) {
 
         // If there are clouds
         if (
-            description.includes("Partly Cloudy") ||
-            description.includes("Mostly Cloudy") ||
-            description.includes("Partly Sunny") ||
-            description.includes("Cloudy")
+            description.includes("partly cloudy") ||
+            description.includes("mostly cloudy") ||
+            description.includes("partly sunny") ||
+            description.includes("cloudy")
         ) {
             return "/samweather/images/partlyCloudySunset.JPEG";
         }
 
         // If it is clear
         else if (
-            description.includes("Sunny") ||
-            description.includes("Mostly Sunny") ||
-            description.includes("Mostly Clear") ||
-            description.includes("Sunny") ||
-            description.includes("Sun") ||
-            description.includes("Clear")
+            description.includes("sunny") ||
+            description.includes("mostly sunny") ||
+            description.includes("mostly clear") ||
+            description.includes("sunny") ||
+            description.includes("sun") ||
+            description.includes("clear")
         ) {
             return "/samweather/images/clearSunset.JPEG";
         }
@@ -169,53 +172,53 @@ export function getBg(description, isDaytime, astronomical) {
         // Set dark mode to false
         setDarkMode(false);
         // If it is mostly cloudy
-        if (description.includes("Mostly Cloudy")) {
+        if (description.includes("mostly cloudy")) {
             return "/samweather/images/mostlyCloudyDay.JPEG";
         }
 
         // If it's only partly cloudy
         else if (
-            description.includes("Mostly Sunny") ||
-            description.includes("Partly Cloudy") ||
-            description.includes("Mostly Clear") ||
-            description.includes("Partly Sunny")
+            description.includes("mostly sunny") ||
+            description.includes("partly cloudy") ||
+            description.includes("mostly clear") ||
+            description.includes("partly sunny")
         ) {
             return "/samweather/images/partlyCloudyDay.JPEG";
         }
 
         // rainy
         else if (
-            description.includes("Showers") ||
-            description.includes("Rain") ||
-            description.includes("Drizzle")
+            description.includes("showers") ||
+            description.includes("rain") ||
+            description.includes("drizzle")
         ) {
             return "/samweather/images/oceanDay.JPEG";
         }
 
         // cloudy
         else if (
-            description.includes("Cloud") ||
-            description.includes("Frost")
+            description.includes("cloud") ||
+            description.includes("frost")
         ) {
             return "/samweather/images/cloudyDay.JPEG";
         }
 
         // sunny
         else if (
-            description.includes("Sunny") ||
-            description === "Sunny" ||
-            description.includes("Sun") ||
-            description.includes("Clear")
+            description.includes("sunny") ||
+            description === "sunny" ||
+            description.includes("sun") ||
+            description.includes("clear")
         ) {
             return "/samweather/images/clearDayT.JPEG";
         }
 
         // mist, smoke, fog, etc.
         else if (
-            description.includes("Mist") ||
-            description.includes("Fog") ||
-            description.includes("Haze") ||
-            description.includes("Smoke")
+            description.includes("mist") ||
+            description.includes("fog") ||
+            description.includes("haze") ||
+            description.includes("smoke")
         ) {
             return "/samweather/images/cloudyDayT.JPEG";
         }
@@ -232,21 +235,21 @@ export function getBg(description, isDaytime, astronomical) {
 
         // If it's only a little cloudy
         if (
-            description.includes("Mostly Sunny") ||
-            description.includes("Partly Cloudy") ||
-            description.includes("Mostly Clear") ||
-            description.includes("Mostly Cloudy") ||
-            description.includes("Partly Sunny")
+            description.includes("mostly sunny") ||
+            description.includes("partly cloudy") ||
+            description.includes("mostly clear") ||
+            description.includes("mostly cloudy") ||
+            description.includes("partly sunny")
         ) {
             return "/samweather/images/clearNight.JPEG";
         }
 
         // If it's clear
         if (
-            description.includes("Sunny") ||
-            description === "Sunny" ||
-            description.includes("Sun") ||
-            description.includes("Clear")
+            description.includes("sunny") ||
+            description === "sunny" ||
+            description.includes("sun") ||
+            description.includes("clear")
         ) {
             return "/samweather/images/secondClearNight.JPEG";
         }
