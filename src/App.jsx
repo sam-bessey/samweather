@@ -58,6 +58,14 @@ import { getBg } from "./themes.js";
 import { formatDate, getFeelsLike } from "./formatting.js";
 import Card from "./Ui.jsx";
 
+// Set localStorage for unset settings.
+if (localStorage.getItem("units") === null) {
+    localStorage.setItem("unit", "US");
+}
+if (localStorage.getItem("personality") === null) {
+    localStorage.setItem("personality", "Default")
+}
+
 function MenuItem({ icon, name, onClick }) {
     // Item to put in menu
     // icon: icon next to the name

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Card from "./Ui.jsx";
-import { Info, Sparkles, User, X } from "lucide-react";
+import { Info, Ruler, Sparkles, User, X } from "lucide-react";
 
 function PersonalityCard() {
     // Get initial value from localstorage
@@ -9,7 +9,7 @@ function PersonalityCard() {
         return saved !== null ? saved : "Default";
     });
 
-    // Save to localStorage whenever selectedValue changes
+    // Save to localStorage whenever the setting changes
     useEffect(() => {
         localStorage.setItem("personality", selectedPersonality);
     }, [selectedPersonality]);
@@ -64,6 +64,35 @@ function AboutCard() {
     );
 }
 
+function UnitsCard() {
+    // Get initial value from localstorage
+    const [selectedTempUnit, setselectedTempUnit] = useState(() => {
+        const saved = localStorage.getItem("units");
+        return saved !== null ? saved : "US";
+    });
+
+    // Save to localStorage whenever the setting changes
+    useEffect(() => {
+        localStorage.setItem("units", selectedTempUnit);
+    }, [selectedTempUnit]);
+
+    return (
+        <Card
+            title="Units"
+            titleIcon={<Ruler />}
+            cardClass="backdrop-blur-3xl!"
+        >
+            <select
+                onChange={(e) => setselectedTempUnit(e.target.value)}
+                value={selectedTempUnit}
+            >
+                <option>US</option>
+                <option>Metric</option>
+            </select>
+        </Card>
+    );
+}
+
 function ProCard() {
     // Get initial value from localstorage
     const [proEnabled, setProEnabled] = useState(() => {
@@ -112,6 +141,7 @@ export default function SettingsPage({ setSettingsOpen }) {
                 <X onClick={() => setSettingsOpen(false)} className="m-3" />
             </div>
             <ProCard />
+            <UnitsCard />
             <PersonalityCard />
             <AboutCard />
         </div>
