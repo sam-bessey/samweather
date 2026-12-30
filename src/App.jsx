@@ -66,42 +66,6 @@ if (localStorage.getItem("personality") === null) {
     localStorage.setItem("personality", "Default");
 }
 
-function MenuItem({ icon, name, onClick }) {
-    // Item to put in menu
-    // icon: icon next to the name
-    // name: its the name
-    // onClick: what do do when clicking this
-    return (
-        <div className="flex p-2" onClick={onClick}>
-            <div className="scale-80 mt-0.5">{icon}</div>
-            <h2 className="text-[1px] ml-2">{name}</h2>
-        </div>
-    );
-}
-
-function Menu({ ref, children }) {
-    // This is the menu that opens when you click the three dots
-
-    return (
-        <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: {
-                    opacity: 1,
-                    y: 0,
-                    transition: { duration: 0.5 },
-                },
-            }}
-            ref={ref}
-            className="fixed z-51 bg-transparent backdrop-blur-xl top-11 right-0 m-5 p-2 rounded-3xl"
-        >
-            {children}
-        </motion.div>
-    );
-}
-
 function DetailColumn({ children }) {
     // Multiple DetailRows.
     return <div className="flex flex-col w-full">{children}</div>;
@@ -292,24 +256,6 @@ function SearchBar({
 
 function TitleBar({ setData, setAlerts, setLoading, setSettingsOpen }) {
     const [searching, setSearching] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
-
-    const menuRef = useRef(null); // ref for actual menu
-    const menuButtonRef = useRef(null); // for the ... button to open menu
-
-    useEffect(() => {
-        // dont do anything if menu is closed
-        if (!menuOpen) return;
-
-        // if it's open prepare to close if needed
-        function onPointerDown(e) {
-            const inMenu = menuRef.current?.contains(e.target);
-            const inButton = menuButtonRef.current?.contains(e.target);
-            if (!inMenu && !inButton) setMenuOpen(false);
-        }
-        document.addEventListener("pointerdown", onPointerDown);
-        return () => document.removeEventListener("pointerdown", onPointerDown);
-    }, [menuOpen]);
 
     return (
         <div
@@ -322,31 +268,24 @@ function TitleBar({ setData, setAlerts, setLoading, setSettingsOpen }) {
                 searching={searching}
                 setSearching={setSearching}
             />
-            <div className="px-2">
+            <div className={`px-2 flex ${searching ? "mt-1.5" : ""}`}>
                 {searching ? (
-                    <X className="mt-2" onClick={() => setSearching(false)} />
+                    <button
+                        className="flex items-center"
+                        onClick={() => setSearching(false)}
+                    >
+                        <X />
+                    </button>
                 ) : (
                     <button
-                        onClick={() => setMenuOpen((wasOpen) => !wasOpen)}
-                        ref={menuButtonRef}
+                        className="flex items-center"
+                        onClick={() => setSettingsOpen(true)}
                     >
-                        <Ellipsis />{" "}
+                        <Settings />
                     </button>
                 )}
             </div>
             {searching && <div className="w-full h-full" hidden></div>}
-            {menuOpen && (
-                <Menu ref={menuRef} hidden>
-                    <MenuItem
-                        icon={<Settings />}
-                        name="Settings"
-                        onClick={() => {
-                            setSettingsOpen(true);
-                            setMenuOpen(false);
-                        }}
-                    ></MenuItem>
-                </Menu>
-            )}
         </div>
     );
 }
