@@ -144,6 +144,15 @@ export function formatSuncalc(timestring) {
     return time.split(":")[0] + ":" + time.split(":")[1] + " " + ampm;
 }
 
+export function getWindDirection(degrees) {
+    // Switch from degrees to user friendly direction like "NW".
+    // Degrees are given by Open-Meteo api.
+    const rounded = Math.round(degrees / 45);
+    const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW", "N"];
+
+    return directions[rounded];
+}
+
 export function getWeatherCode(code) {
     // Formats open-meteo weather code to text.
 

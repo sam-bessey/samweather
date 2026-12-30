@@ -4,6 +4,7 @@ import {
     formatDate,
     formatSuncalc,
     getFeelsLike,
+    getWindDirection,
     getWeatherCode,
 } from "./formatting";
 
@@ -235,7 +236,9 @@ async function formatData(source, data) {
                 ),
                 wind: {
                     speed: data.hourly.wind_speed_10m[i],
-                    direction: data.hourly.wind_direction_10m[i],
+                    direction: getWindDirection(
+                        data.hourly.wind_direction_10m[i],
+                    ),
                     gusts: data.hourly.wind_gusts_10m[i],
                 },
                 precipitation: data.hourly.precipitation_probability[i],
