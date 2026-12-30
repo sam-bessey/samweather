@@ -41,16 +41,21 @@ function AboutCard() {
             expandedContent={
                 <div>
                     <br />
-                    <p>What's new in v8.0:</p>
+                    <p>What's new in v8.1:</p>
                     <br />
                     <p>
-                        SamWeather version 8 is probably the biggest update yet!
-                        The entire website has been rebuilt from scratch. In
-                        addition to looking better, it also has MUCH faster
-                        loading times. SamWeather also now supports locations
-                        outside of the United States! Feels like temperatures
-                        are more accurate, and things like sunrise, sunset, and
-                        moon phases have all been added.
+                        - Now you can change between US and Metric units in
+                        Settings!
+                    </p>
+                    <br />
+                    <p>
+                        - Wind directions in non-US countries now show as an
+                        actual direction instead of degrees
+                    </p>
+                    <br />
+                    <p>
+                        - Times now have AM and PM again for sun and moon
+                        forecasts
                     </p>
                     <br />
                     <p>Thank you for using SamWeather!</p>
