@@ -63,7 +63,7 @@ if (localStorage.getItem("units") === null) {
     localStorage.setItem("unit", "US");
 }
 if (localStorage.getItem("personality") === null) {
-    localStorage.setItem("personality", "Default")
+    localStorage.setItem("personality", "Default");
 }
 
 function MenuItem({ icon, name, onClick }) {
