@@ -1,3 +1,7 @@
 # SamWeather
+
 ## The pinnacle of weather forecasting
-This code is for SamWeather **version 8**, now in beta!
+
+*Version 8.1*
+
+You can try SamWeather at [sam-bessey.github.io/samweather](https://sam-bessey.github.io/samweather)
