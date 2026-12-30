@@ -58,13 +58,18 @@ function AboutCard() {
                         forecasts
                     </p>
                     <br />
+                    <p>
+                        - The settings button has been moved to directly next to
+                        the search bar
+                    </p>
+                    <br />
                     <p>Thank you for using SamWeather!</p>
                 </div>
             }
         >
             <h1 className="text-xl">SamWeather</h1>
             <br />
-            <p>Version 8.0</p>
+            <p>Version 8.1</p>
         </Card>
     );
 }
