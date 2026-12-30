@@ -4,6 +4,7 @@ import {
     formatDate,
     formatSuncalc,
     getFeelsLike,
+    getWindDirection,
     getWeatherCode,
 } from "./formatting";
 
@@ -235,7 +236,9 @@ async function formatData(source, data) {
                 ),
                 wind: {
                     speed: data.hourly.wind_speed_10m[i],
-                    direction: data.hourly.wind_direction_10m[i],
+                    direction: getWindDirection(
+                        data.hourly.wind_direction_10m[i],
+                    ),
                     gusts: data.hourly.wind_gusts_10m[i],
                 },
                 precipitation: data.hourly.precipitation_probability[i],
@@ -260,8 +263,8 @@ async function formatData(source, data) {
                 location: {
                     lat: data.latitude,
                     long: data.longitude,
-                }
-            }
+                },
+            },
         };
 
         console.log("Formatted data", formattedData);
@@ -401,7 +404,9 @@ export async function fetchWeather(coordinates) {
         console.log("Info data:", infoData);
 
         // Get the main data
-        const mainResponse = await fetch(infoData.properties.forecast);
+        const mainResponse = await fetch(
+            `${infoData.properties.forecast}${localStorage.getItem("units") === "Metric" ? "?units=si" : ""}`,
+        );
 
         // Throw error if it doesn't work so it can go onto open-meteo
         if (!mainResponse.ok) throw new Error("NWS api error");
@@ -411,7 +416,9 @@ export async function fetchWeather(coordinates) {
         console.log("Main data:", mainData);
 
         // Get the hourly data
-        const hourlyResponse = await fetch(infoData.properties.forecastHourly);
+        const hourlyResponse = await fetch(
+            `${infoData.properties.forecastHourly}${localStorage.getItem("units") === "Metric" ? "?units=si" : ""}`,
+        );
         if (!hourlyResponse.ok) throw new Error("NWS api error");
 
         // get the json data
@@ -426,7 +433,7 @@ export async function fetchWeather(coordinates) {
         console.log("NWS not available. Using open-meteo instead");
 
         // create the url
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m,weather_code&forecast_days=14&daily=wind_speed_10m_max,wind_direction_10m_dominant,precipitation_sum,temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coordinates[0]}&longitude=${coordinates[1]}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,temperature_80m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=temperature_2m,weather_code&forecast_days=14&daily=wind_speed_10m_max,wind_direction_10m_dominant,precipitation_sum,temperature_2m_max,temperature_2m_min,weather_code&timezone=auto${localStorage.getItem("units") === "US" ? "&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch" : ""}`;
         console.log("url", url);
         const response = await fetch(url);
         const data = await response.json();
